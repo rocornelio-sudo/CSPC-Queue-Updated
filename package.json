@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "echo build",
-    "start": "node server.js",
+    "start": "node scripts/create-admin.js && node server.js",
     "setup": "node scripts/create-admin.js",
     "create-admin": "node scripts/create-admin.js"
   },
@@ -21,7 +21,6 @@
     "ejs": "^3.1.10",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
-    "express-session": "^1.18.1",
     "helmet": "^8.0.0",
     "jquery": "^3.7.1",
     "qrcode": "^1.5.4"
