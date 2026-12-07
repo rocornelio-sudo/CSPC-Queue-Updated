@@ -1,0 +1,31 @@
+<%- include('partials/header') %>
+<section class="gen-card" id="ticket-root" data-token="<%= ticket.token %>" data-number="<%= ticket.ticketNumber %>" data-service="<%= ticket.serviceName %>">
+  <h1 class="caps center">Your Ticket</h1>
+  <div class="ticket-box">
+    <div class="ticket-box__main">
+      <div class="tk-line"><span>YOUR TICKET CODE:</span> <b id="t-number"><%= ticket.ticketNumber %></b>
+        <span id="t-status" class="chip chip--<%= ticket.status %>"><%= ticket.statusLabel %></span></div>
+      <div class="tk-line"><span>ESTIMATED WAIT TIME:</span> <b id="t-wait"><%= ticket.status === 'waiting' ? ticket.estLabel.toUpperCase() : '—' %></b></div>
+      <dl class="tk-meta">
+        <div><dt>Service</dt><dd><%= ticket.serviceName %><%= ticket.typeName ? ' - ' + ticket.typeName : '' %></dd></div>
+        <div><dt>Date</dt><dd><%= fmt.fmtDate(ticket.queueDate) %></dd></div>
+        <div><dt>Student</dt><dd><%= ticket.studentName %> (<%= maskedId %>)</dd></div>
+        <div><dt>Now serving</dt><dd id="t-serving"><%= ticket.nowServing.length ? ticket.nowServing.join(', ') : 'None yet' %></dd></div>
+        <div><dt>People ahead</dt><dd id="t-ahead"><%= ticket.ahead === null ? '—' : ticket.ahead %></dd></div>
+      </dl>
+      <p class="tk-message" id="t-message" aria-live="polite"><%= ticket.message %></p>
+    </div>
+    <% if (qr) { %><div class="ticket-box__qr"><%- qr %><small>Scan to open this ticket</small></div><% } %>
+  </div>
+  <div class="tk-actions">
+    <button type="button" class="btn btn--soft" id="print-btn"><%- icon('print', 20) %> Print Ticket</button>
+    <% if (qr) { %><button type="button" class="btn btn--soft" id="qr-download" data-src="/ticket/<%= ticket.token %>/qr.svg" data-name="CSPC-<%= ticket.ticketNumber %>"><%- icon('download', 20) %> Download QR Ticket</button><% } %>
+    <a class="btn btn--outline" href="/queue">Open Live Queue</a>
+  </div>
+  <div class="bubble">
+    <span class="bubble__text" id="t-bubble"><%= ticket.status === 'waiting' ? ticket.ticketNumber + (ticket.ahead === 0 ? ' is next for ' : ' is in line for ') + ticket.serviceName : (ticket.status === 'serving' ? ticket.ticketNumber + ', please go to ' + ticket.serviceName : ticket.ticketNumber + ' is ' + ticket.statusLabel.toLowerCase()) %></span>
+    <span class="bubble__avatar" aria-hidden="true"><%- icon('user', 30) %></span>
+  </div>
+  <p class="muted small center" id="t-updated">Status refreshes automatically every few seconds. Bookmark this page to come back to it.</p>
+</section>
+<%- include('partials/footer', { pageScript: 'ticket.js' }) %>

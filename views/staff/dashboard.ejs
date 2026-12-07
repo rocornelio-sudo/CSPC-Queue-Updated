@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+<% var cur = dash.current; var deptId = staff.service_id; %>
+<section class="panel dash-panel">
+  <div class="dash-grid">
+    <div class="dash-left">
+      <div class="serve-card" id="serve-card" data-current="<%= cur ? cur.id : 0 %>" data-called="<%= cur ? cur.calledAt : '' %>">
+        <h2 class="caps">Currently Serving</h2>
+        <% if (cur) { %>
+          <p class="serve-card__who" id="sv-who"><%= cur.ticketNumber %>: <%= cur.studentName %></p>
+          <p class="serve-card__sub">Student ID: <%= cur.studentId %></p>
+          <p class="serve-card__svc">Service: <b><%= cur.service %><%= cur.type ? ' - ' + cur.type : '' %></b></p>
+        <% } else { %>
+          <p class="serve-card__who">No ticket being served</p>
+          <p class="serve-card__sub">Press Call Next to serve the next student.</p>
+        <% } %>
+        <div class="timer" id="serve-timer" aria-label="Time spent on this ticket"><%= cur ? '00:00' : '--:--' %></div>
+        <div class="serve-actions">
+          <% if (cur) { %>
+            <form method="post" action="/staff/queue/<%= cur.id %>/complete" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return_to" value="dashboard">
+              <button class="btn btn--soft" type="submit"><%- icon('check', 18) %> Mark Done</button>
+            </form>
+            <form method="post" action="/staff/queue/<%= cur.id %>/skip" class="inline-form" data-confirm="Skip <%= cur.ticketNumber %>? The student will be moved to the skipped list.">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return_to" value="dashboard">
+              <button class="btn btn--soft" type="submit">Skip</button>
+            </form>
+          <% } %>
+          <form method="post" action="/staff/queue/call-next" class="inline-form call-form">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>"><input type="hidden" name="return_to" value="dashboard">
+            <% if (deptId) { %>
+              <input type="hidden" name="service_id" value="<%= deptId %>">
+            <% } else { %>
+              <label class="sr-only" for="dash-dept">Department</label>
+              <select id="dash-dept" name="service_id" class="select--pill">
+                <% services.forEach(function (s) { %><option value="<%= s.id %>"><%= s.name %></option><% }) %>
+              </select>
+            <% } %>
+            <button class="btn btn--call" id="call-next" type="submit" <%= cur ? 'disabled' : '' %>>Call Next</button>
+          </form>
+        </div>
+      </div>
+
+      <h3 class="caps feed-title">Recent Activity Feed</h3>
+      <ul class="timeline" id="feed">
+        <% if (!dash.feed.length) { %><li class="muted">No activity yet today.</li><% } %>
+        <% dash.feed.forEach(function (f) { %>
+          <li><strong><%= f.title %><%= f.by ? ' by ' + f.by : '' %></strong><span><%= f.service %> at <%= f.time %></span></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <div class="dash-right">
+      <div class="mini-card">
+        <h3 class="caps">Queue Summary</h3>
+        <dl class="summary">
+          <div><dt>Total Students in Queue:</dt><dd id="sum-total"><%= dash.summary.totalWaiting %></dd></div>
+          <div><dt>Average Wait Time:</dt><dd id="sum-avg"><%= dash.summary.avgWait === null ? '—' : dash.summary.avgWait + ' mins' %></dd></div>
+          <div><dt>Available Staff:</dt><dd id="sum-staff"><%= dash.summary.online %></dd></div>
+        </dl>
+      </div>
+      <div class="mini-card">
+        <h3 class="caps">Service Queues</h3>
+        <div class="sq-head" aria-hidden="true"><span></span><span>Waiting</span><span>Done</span><span>Status</span><span></span></div>
+        <div id="sq-rows">
+          <% dash.services.forEach(function (s) { %>
+            <div class="sq-row">
+              <strong><%= s.name %></strong><span><%= s.waiting %></span><span><%= s.completed %></span>
+              <span class="dot dot--<%= s.level %>" title="<%= s.levelText %>"><span class="sr-only"><%= s.levelText %></span></span>
+              <a href="/staff/queue?service=<%= s.id %>">Details</a>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer', { pageScript: 'dashboard.js' }) %>

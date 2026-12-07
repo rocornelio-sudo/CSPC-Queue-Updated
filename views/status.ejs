@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<section class="gen-card gen-card--sm">
+  <h1 class="caps center">Check Your Status</h1>
+  <div id="saved-ticket" class="saved-ticket" hidden>
+    <p class="muted small">Ticket saved on this device</p>
+    <div class="saved-ticket__row">
+      <b id="sv-number">—</b>
+      <span id="sv-status" class="chip">—</span>
+      <span id="sv-text" class="muted"></span>
+      <a class="btn btn--primary btn--sm" id="sv-link" href="#">Open ticket</a>
+    </div>
+  </div>
+  <p class="muted center">Enter your ticket code and student ID to find today’s ticket.</p>
+  <% if (error) { %><div class="alert alert--error" role="alert"><%= error %></div><% } %>
+  <form method="post" action="/status" class="form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label for="ticket_number">Ticket code</label>
+      <input type="text" id="ticket_number" name="ticket_number" maxlength="10" placeholder="A-45" required autocomplete="off" value="<%= values.ticket_number %>">
+    </div>
+    <div class="field">
+      <label for="student_id">Student ID</label>
+      <input type="text" id="student_id" name="student_id" maxlength="20" required autocomplete="off" value="<%= values.student_id %>">
+    </div>
+    <button type="submit" class="btn btn--primary btn--block"><%- icon('clock', 22) %> Check Status</button>
+  </form>
+  <p class="center small"><a href="/queue">View the live queue</a> &middot; <a href="/ticket/new">Get a ticket</a></p>
+</section>
+<%- include('partials/footer', { pageScript: 'status.js' }) %>

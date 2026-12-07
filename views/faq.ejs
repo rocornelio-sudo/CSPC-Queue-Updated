@@ -1,0 +1,13 @@
+<%- include('partials/header') %>
+<h1 class="page-title">Frequently Asked Questions</h1>
+<div class="faq">
+  <details open><summary>How do I get a queue number?</summary><p>Open <a href="/ticket/new">Get a Ticket</a>, choose the department and the specific service, enter your name and student ID, and press Get My Ticket. Your ticket code (for example A-45) is shown right away.</p></details>
+  <details><summary>Do I need an account?</summary><p>No. Students do not log in. Your ticket is saved on the device you used, and you can also look it up on <a href="/status">My Status</a> with your ticket code and student ID.</p></details>
+  <details><summary>Can I have more than one ticket?</summary><p>You can have one active ticket per department at a time. You may queue in different departments (for example Registrar and Cashier) on the same day.</p></details>
+  <details><summary>How is the estimated wait time computed?</summary><p>It is the number of people ahead of you multiplied by the average time that department has recently taken per student, divided by the counters currently working. It is an estimate and can change as the line moves.</p></details>
+  <details><summary>What do the Live Status colors mean?</summary><p><strong>Green (Smooth):</strong> about 10 minutes or less. <strong>Yellow (Busy):</strong> about 11 to 20 minutes. <strong>Red (Crowded):</strong> more than 20 minutes.</p></details>
+  <details><summary>What if I miss my call?</summary><p>Staff will skip your ticket so the line keeps moving. Go to the counter: staff can bring you back immediately, or place you at the end of the line (up to two times). After that you need a new ticket.</p></details>
+  <details><summary>When do tickets expire?</summary><p>Queue numbers restart every day. Tickets that are still open at the end of the day are closed automatically.</p></details>
+  <details><summary>Who can see my name and student ID?</summary><p>Only logged-in CSPC staff. The Live Queue and public pages show ticket numbers only, and your ticket page masks most of your student ID.</p></details>
+</div>
+<%- include('partials/footer') %>

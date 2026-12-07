@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title><%= title %> | CSPC Queue</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0">
+<link rel="stylesheet" href="/css/style.css"></head>
+<body class="<%= typeof bodyClass !== 'undefined' ? bodyClass : '' %>">
+<a class="skip" href="#main">Skip to content</a>
+<%- include('header') %>
+<% if (user && /^\/(staff|admin)/.test(path)) { %><div class="shell"><%- include('sidebar') %><main id="main" class="content"><% } else { %><main id="main" class="container"><% } %>
+<%- include('flash') %>

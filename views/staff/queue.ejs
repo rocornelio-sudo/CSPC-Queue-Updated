@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<div class="page-head">
+  <div>
+    <h1>Queue Management</h1>
+    <p class="muted"><%= fmt.fmtDate(date) %><%= isToday ? ' (today)' : '' %><%= isToday ? '' : ' — read-only, only today’s queue can be changed' %></p>
+  </div>
+</div>
+
+<form method="get" action="/staff/queue" class="filters card">
+  <div class="field field--inline">
+    <label for="f-service">Service</label>
+    <select id="f-service" name="service">
+      <option value="">All services</option>
+      <% services.forEach(function (s) { %><option value="<%= s.id %>" <%= serviceId === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %>
+    </select>
+  </div>
+  <div class="field field--inline">
+    <label for="f-date">Date</label>
+    <input type="date" id="f-date" name="date" value="<%= date %>" max="<%= today %>">
+  </div>
+  <button class="btn btn--contained" type="submit">Apply filters</button>
+  <a class="btn btn--text" href="/staff/queue">Reset</a>
+</form>
+
+<% var t = stats.totals; %>
+<div class="stats">
+  <div class="stat"><span class="stat__label">Total</span><span class="stat__value"><%= t.total %></span></div>
+  <div class="stat"><span class="stat__label">Waiting</span><span class="stat__value"><%= t.waiting %></span></div>
+  <div class="stat"><span class="stat__label">Serving</span><span class="stat__value"><%= t.serving %></span></div>
+  <div class="stat"><span class="stat__label">Completed</span><span class="stat__value"><%= t.completed %></span></div>
+  <div class="stat"><span class="stat__label">Skipped</span><span class="stat__value"><%= t.skipped %></span></div>
+  <div class="stat"><span class="stat__label">Avg. wait</span><span class="stat__value stat__value--sm"><%= fmt.fmtMinutes(t.avg_wait) %></span></div>
+</div>
+
+<% if (isToday) { %>
+<section class="card call-card">
+  <h2>Call next ticket</h2>
+  <% if (current) { %>
+    <p>You are serving <strong><%= current.ticket_number %></strong>. Complete or skip it before calling another.</p>
+  <% } %>
+  <form method="post" action="/staff/queue/call-next" class="form form--row">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="date" value="<%= date %>">
+    <div class="field field--inline">
+      <label for="call-service">Service</label>
+      <select id="call-service" name="service_id" required>
+        <% services.forEach(function (s) { %><option value="<%= s.id %>" <%= serviceId === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %>
+      </select>
+    </div>
+    <input type="hidden" name="service" value="<%= serviceId || '' %>">
+    <button class="btn btn--contained" type="submit" <%= current ? 'disabled' : '' %>>Call next</button>
+  </form>
+</section>
+<% } %>
+
+<h2 class="section-title">Now serving (<%= data.serving.length %>)</h2>
+<%- include('queue-table', { rows: data.serving, kind: 'serving' }) %>
+
+<h2 class="section-title">Waiting (<%= data.waiting.length %>)</h2>
+<%- include('queue-table', { rows: data.waiting, kind: 'waiting' }) %>
+
+<h2 class="section-title">Skipped (<%= data.skipped.length %>)</h2>
+<p class="muted small">Re-queue sends the ticket to the end of the waiting line (up to <%= maxRequeues %> times). Recall serves it immediately if the student has returned to the counter.</p>
+<%- include('queue-table', { rows: data.skipped, kind: 'skipped' }) %>
+
+<h2 class="section-title">Completed (<%= data.completed.length %>)</h2>
+<%- include('queue-table', { rows: data.completed, kind: 'completed' }) %>
+
+<% if (data.cancelled.length) { %>
+<h2 class="section-title">Closed (<%= data.cancelled.length %>)</h2>
+<%- include('queue-table', { rows: data.cancelled, kind: 'cancelled' }) %>
+<% } %>
+<%- include('../partials/footer') %>

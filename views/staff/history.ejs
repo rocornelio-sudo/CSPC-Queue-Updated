@@ -1,0 +1,131 @@
+<%- include('../partials/header') %>
+<%
+  function qs(extra) {
+    var p = new URLSearchParams();
+    if (filters.from) p.set('from', filters.from);
+    if (filters.to) p.set('to', filters.to);
+    if (filters.serviceId) p.set('service', filters.serviceId);
+    if (view === 'tickets') {
+      if (filters.status) p.set('status', filters.status);
+      if (filters.search) p.set('q', filters.search);
+    }
+    p.set('view', view);
+    Object.keys(extra || {}).forEach(function (k) { p.set(k, extra[k]); });
+    return p.toString();
+  }
+%>
+<div class="page-head">
+  <div>
+    <h1>Reports</h1>
+    <p class="muted"><%= fmt.fmtDate(filters.from) %><%= filters.from === filters.to ? '' : ' to ' + fmt.fmtDate(filters.to) %></p>
+  </div>
+</div>
+
+<form method="get" action="/staff/history" class="filters card">
+  <input type="hidden" name="view" value="<%= view %>">
+  <div class="field field--inline">
+    <label for="h-from">From</label>
+    <input type="date" id="h-from" name="from" value="<%= filters.from %>">
+  </div>
+  <div class="field field--inline">
+    <label for="h-to">To</label>
+    <input type="date" id="h-to" name="to" value="<%= filters.to %>">
+  </div>
+  <div class="field field--inline">
+    <label for="h-service">Service</label>
+    <select id="h-service" name="service">
+      <option value="">All services</option>
+      <% services.forEach(function (s) { %><option value="<%= s.id %>" <%= filters.serviceId === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %>
+    </select>
+  </div>
+  <% if (view === 'tickets') { %>
+  <div class="field field--inline">
+    <label for="h-status">Status</label>
+    <select id="h-status" name="status">
+      <option value="">Any status</option>
+      <% ['waiting','serving','completed','skipped','cancelled'].forEach(function (s) { %>
+        <option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s.charAt(0).toUpperCase() + s.slice(1) %></option>
+      <% }) %>
+    </select>
+  </div>
+  <div class="field field--inline">
+    <label for="h-q">Search</label>
+    <input type="search" id="h-q" name="q" maxlength="40" placeholder="Ticket, name, or ID" value="<%= filters.search %>">
+  </div>
+  <% } %>
+  <button class="btn btn--contained" type="submit">Apply filters</button>
+  <a class="btn btn--text" href="/staff/history?view=<%= view %>">Reset</a>
+</form>
+
+<% var t = stats.totals; %>
+<div class="stats">
+  <div class="stat"><span class="stat__label">Total tickets</span><span class="stat__value"><%= t.total %></span></div>
+  <div class="stat"><span class="stat__label">Completed</span><span class="stat__value"><%= t.completed %></span></div>
+  <div class="stat"><span class="stat__label">Skipped</span><span class="stat__value"><%= t.skipped %></span></div>
+  <div class="stat"><span class="stat__label">Closed unserved</span><span class="stat__value"><%= t.cancelled %></span></div>
+  <div class="stat"><span class="stat__label">Avg. wait</span><span class="stat__value stat__value--sm"><%= fmt.fmtMinutes(t.avg_wait) %></span></div>
+  <div class="stat"><span class="stat__label">Avg. service time</span><span class="stat__value stat__value--sm"><%= fmt.fmtMinutes(t.avg_service) %></span></div>
+</div>
+
+<div class="tabs" role="tablist">
+  <a role="tab" aria-selected="<%= view === 'tickets' %>" class="<%= view === 'tickets' ? 'is-active' : '' %>" href="/staff/history?<%= new URLSearchParams({from: filters.from, to: filters.to, service: filters.serviceId || '', view: 'tickets'}).toString() %>">Tickets</a>
+  <a role="tab" aria-selected="<%= view === 'log' %>" class="<%= view === 'log' ? 'is-active' : '' %>" href="/staff/history?<%= new URLSearchParams({from: filters.from, to: filters.to, service: filters.serviceId || '', view: 'log'}).toString() %>">Activity log</a>
+</div>
+
+<% if (!result.rows.length) { %>
+  <div class="empty">No records match these filters.</div>
+<% } else if (view === 'tickets') { %>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr>
+      <th>Date</th><th>Ticket</th><th>Service</th><th>Student</th><th>Student ID</th><th>Status</th>
+      <th>Issued</th><th>Called</th><th>Completed</th><th>Staff</th>
+    </tr></thead>
+    <tbody>
+    <% result.rows.forEach(function (r) { %>
+      <tr>
+        <td data-label="Date"><%= r.queue_date %></td>
+        <td data-label="Ticket"><strong><%= r.ticket_number %></strong></td>
+        <td data-label="Service"><%= r.service_name %><% if (r.type_name) { %> <span class="muted">- <%= r.type_name %></span><% } %></td>
+        <td data-label="Student"><%= r.student_name %></td>
+        <td data-label="Student ID"><%= r.student_id %></td>
+        <td data-label="Status"><%- include('../partials/status-chip', { status: r.status }) %></td>
+        <td data-label="Issued"><%= fmt.fmtTime(r.created_at) %></td>
+        <td data-label="Called"><%= fmt.fmtTime(r.called_at) %></td>
+        <td data-label="Completed"><%= fmt.fmtTime(r.completed_at) %></td>
+        <td data-label="Staff"><%= r.staff_name || '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } else { %>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr><th>When</th><th>Ticket</th><th>Service</th><th>Action</th><th>By</th><th>Note</th></tr></thead>
+    <tbody>
+    <% result.rows.forEach(function (r) { %>
+      <tr>
+        <td data-label="When"><%= r.queue_date %> <%= fmt.fmtTime(r.created_at) %></td>
+        <td data-label="Ticket"><strong><%= r.ticket_number %></strong></td>
+        <td data-label="Service"><%= r.service_name %></td>
+        <td data-label="Action"><%= r.action.replace('_', ' ') %></td>
+        <td data-label="By"><%= r.staff_name || (r.action === 'created' ? 'Student' : 'System') %></td>
+        <td data-label="Note"><%= r.note || '—' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (result.pages > 1) { %>
+<nav class="pager" aria-label="Pagination">
+  <% if (result.page > 1) { %><a class="btn btn--outlined btn--sm" href="/staff/history?<%= qs({page: result.page - 1}) %>">Previous</a><% } %>
+  <span>Page <%= result.page %> of <%= result.pages %> (<%= result.total %> records)</span>
+  <% if (result.page < result.pages) { %><a class="btn btn--outlined btn--sm" href="/staff/history?<%= qs({page: result.page + 1}) %>">Next</a><% } %>
+</nav>
+<% } else { %>
+<p class="muted small"><%= result.total %> record(s)</p>
+<% } %>
+<%- include('../partials/footer') %>

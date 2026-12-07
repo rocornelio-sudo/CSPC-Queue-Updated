@@ -1,0 +1,46 @@
+<%- include('partials/header') %>
+<div class="page-head">
+  <div>
+    <h1 class="page-title"><span class="live-badge"><i class="live-dot" aria-hidden="true"></i> LIVE</span> Queue Status</h1>
+    <p class="muted" id="lq-updated" aria-live="off">Loading…</p>
+  </div>
+  <div class="live-section__links">
+    <button type="button" class="btn btn--outline btn--sm" id="lq-refresh"><%- icon('refresh', 18) %> Refresh now</button>
+    <a class="btn btn--outline btn--sm" href="/display" target="_blank" rel="noopener"><%- icon('tv', 18) %> Big-Screen Display</a>
+    <a class="btn btn--primary btn--sm" href="/ticket/new"><%- icon('ticket', 18) %> Get a Ticket</a>
+  </div>
+</div>
+
+<section class="lq-totals" aria-label="Totals for today">
+  <div><b id="tot-waiting">–</b><span>People waiting</span></div>
+  <div><b id="tot-serving">–</b><span>Being served now</span></div>
+  <div><b id="tot-done">–</b><span>Served today</span></div>
+</section>
+
+<section class="panel lq-panel">
+  <aside class="lq-side">
+    <h2>My Ticket</h2>
+    <p class="muted small">Shows the ticket saved on this device.</p>
+    <ul class="mystat" id="my-status" aria-live="polite">
+      <li><%- icon('ticket', 18) %><span>My Ticket:</span><b id="my-ticket">—</b></li>
+      <li><%- icon('counter', 18) %><span>Office:</span><b id="my-counter">—</b></li>
+      <li><%- icon('clock', 18) %><span>Estimated Wait:</span><b id="my-wait">—</b></li>
+      <li><%- icon('users', 18) %><span>People Ahead:</span><b id="my-ahead">—</b></li>
+    </ul>
+    <p class="muted small" id="my-hint">No ticket yet? Tap <b>Get a Ticket</b> and it will show here.</p>
+    <a class="btn btn--outline btn--block btn--sm" href="/status">Find my ticket</a>
+
+    <h3 class="sub">How to read the board</h3>
+    <ul class="legend-list small">
+      <li><span class="status-pill status-pill--green">Smooth</span> 10 mins or less</li>
+      <li><span class="status-pill status-pill--yellow">Busy</span> 11 to 20 mins</li>
+      <li><span class="status-pill status-pill--red">Crowded</span> over 20 mins</li>
+    </ul>
+    <p class="muted small">This page updates by itself every few seconds. A card flashes when a new number is called.</p>
+  </aside>
+  <div class="lq-main">
+    <noscript><div class="alert alert--error">JavaScript is required to show the live queue.</div></noscript>
+    <div class="qboard qboard--two" id="lq-board" data-initial="<%= JSON.stringify(snapshot) %>"></div>
+  </div>
+</section>
+<%- include('partials/footer', { pageScript: 'live-queue.js', useBoard: true }) %>

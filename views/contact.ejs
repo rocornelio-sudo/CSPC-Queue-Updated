@@ -1,0 +1,19 @@
+<%- include('partials/header') %>
+<h1 class="page-title">Contact</h1>
+<div class="two-col two-col--top">
+  <section class="panel">
+    <h2>Camarines Sur Polytechnic Colleges</h2>
+    <ul class="contact-list">
+      <li><%- icon('pin', 20) %><span><strong>Address</strong><br><%= site.address %></span></li>
+      <% if (site.phone) { %><li><%- icon('phone', 20) %><span><strong>Phone</strong><br><%= site.phone %></span></li><% } %>
+      <% if (site.email) { %><li><%- icon('mail', 20) %><span><strong>Email</strong><br><%= site.email %></span></li><% } %>
+      <% if (site.hours) { %><li><%- icon('clock', 20) %><span><strong>Office hours</strong><br><%= site.hours %></span></li><% } %>
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Need help with a ticket?</h2>
+    <p>Look it up on <a href="/status">My Status</a>, check the <a href="/faq">FAQ</a>, or ask the staff at the service counter.</p>
+    <div class="actions"><a class="btn btn--primary" href="/ticket/new"><%- icon('ticket', 22) %> Get a Ticket</a></div>
+  </section>
+</div>
+<%- include('partials/footer') %>

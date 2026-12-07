@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<div class="split">
+<section class="card">
+  <h1>Get a queue ticket</h1>
+  <form method="post" action="/student/ticket" id="ticketForm" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <fieldset><legend>Service</legend>
+      <% services.forEach(s => { %>
+      <label class="choice"><input type="radio" name="service_id" value="<%= s.id %>" required <%= (form.service_id ? +form.service_id === s.id : selected === s.id) ? 'checked' : '' %>>
+        <span><strong><%= s.name %></strong><small><%= s.description %></small></span></label>
+      <% }) %>
+    </fieldset>
+    <label for="student_id">Student ID</label>
+    <input id="student_id" name="student_id" value="<%= form.student_id || '' %>" required minlength="4" maxlength="20" autocomplete="off" placeholder="e.g. 2023-00123">
+    <label for="student_name">Full name</label>
+    <input id="student_name" name="student_name" value="<%= form.student_name || '' %>" required minlength="2" maxlength="80" autocomplete="name">
+    <button class="btn primary" type="submit"><span class="material-symbols-outlined">confirmation_number</span>Get ticket</button>
+  </form>
+</section>
+<aside class="card"><h2>How it works</h2>
+  <ol class="steps"><li><strong>Receiving</strong> — submit your documents or request.</li><li><strong>Cashier</strong> — pay the fee and receive your official receipt.</li><li><strong>Releasing</strong> — present your receipt and claim your document.</li></ol>
+  <p class="muted">Take a new ticket for each window.</p>
+  <h2>Your tickets today</h2>
+  <% if (!mine.length) { %><p class="empty">Tickets you take on this device appear here.</p><% } %>
+  <% mine.forEach(t => { %><a class="row" href="/student/ticket/<%= t.token %>"><strong><%= t.number %></strong><span><%= t.service %></span><span class="badge <%= t.status %>"><%= t.status %></span></a><% }) %>
+</aside></div>
+<%- include('partials/foot') %>

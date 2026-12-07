@@ -1,0 +1,61 @@
+<% if (!rows.length) { %>
+  <div class="empty">No tickets in this list.</div>
+<% } else { %>
+<div class="table-wrap">
+  <table class="table">
+    <thead><tr>
+      <th>Ticket</th><th>Service</th><th>Student</th><th>Student ID</th><th>Issued</th>
+      <% if (kind === 'serving' || kind === 'completed' || kind === 'skipped') { %><th>Called</th><th>Staff</th><% } %>
+      <% if (kind === 'completed') { %><th>Completed</th><% } %>
+      <% if (kind === 'skipped') { %><th class="num">Re-queues</th><% } %>
+      <% if (isToday && ['serving','skipped'].includes(kind)) { %><th>Actions</th><% } %>
+    </tr></thead>
+    <tbody>
+    <% rows.forEach(function (r) { %>
+      <tr>
+        <td data-label="Ticket"><strong><%= r.ticket_number %></strong></td>
+        <td data-label="Service"><%= r.service_name %><% if (r.type_name) { %> <span class="muted">- <%= r.type_name %></span><% } %></td>
+        <td data-label="Student"><%= r.student_name %></td>
+        <td data-label="Student ID"><%= r.student_id %></td>
+        <td data-label="Issued"><%= fmt.fmtTime(r.created_at) %></td>
+        <% if (kind === 'serving' || kind === 'completed' || kind === 'skipped') { %>
+          <td data-label="Called"><%= fmt.fmtTime(r.called_at) %></td>
+          <td data-label="Staff"><%= r.staff_name || '—' %></td>
+        <% } %>
+        <% if (kind === 'completed') { %><td data-label="Completed"><%= fmt.fmtTime(r.completed_at) %></td><% } %>
+        <% if (kind === 'skipped') { %><td class="num" data-label="Re-queues"><%= r.requeue_count %> / <%= maxRequeues %></td><% } %>
+        <% if (isToday && ['serving','skipped'].includes(kind)) { %>
+        <td data-label="Actions">
+          <div class="row-actions">
+          <% if (kind === 'serving') { %>
+            <form method="post" action="/staff/queue/<%= r.id %>/complete" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="service" value="<%= serviceId || '' %>"><input type="hidden" name="date" value="<%= date %>">
+              <button class="btn btn--contained btn--sm" type="submit">Complete</button>
+            </form>
+            <form method="post" action="/staff/queue/<%= r.id %>/skip" class="inline-form" data-confirm="Skip <%= r.ticket_number %>?">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="service" value="<%= serviceId || '' %>"><input type="hidden" name="date" value="<%= date %>">
+              <button class="btn btn--outlined btn--sm" type="submit">Skip</button>
+            </form>
+          <% } else { %>
+            <form method="post" action="/staff/queue/<%= r.id %>/recall" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="service" value="<%= serviceId || '' %>"><input type="hidden" name="date" value="<%= date %>">
+              <button class="btn btn--contained btn--sm" type="submit" <%= current ? 'disabled' : '' %>>Recall</button>
+            </form>
+            <form method="post" action="/staff/queue/<%= r.id %>/requeue" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="service" value="<%= serviceId || '' %>"><input type="hidden" name="date" value="<%= date %>">
+              <button class="btn btn--outlined btn--sm" type="submit" <%= r.requeue_count >= maxRequeues ? 'disabled' : '' %>>Re-queue</button>
+            </form>
+          <% } %>
+          </div>
+        </td>
+        <% } %>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

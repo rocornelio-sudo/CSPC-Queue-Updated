@@ -1,0 +1,7 @@
+<%- include('partials/head') %>
+<section class="card narrow"><h1>Staff and administrator sign in</h1>
+<form method="post" action="/login"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label for="username">Username</label><input id="username" name="username" required autocomplete="username" autofocus>
+<label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password">
+<button class="btn primary" type="submit">Sign in</button></form></section>
+<%- include('partials/foot') %>

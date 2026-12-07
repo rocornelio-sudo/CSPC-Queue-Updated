@@ -1,0 +1,9 @@
+<form method="get" action="<%= action %>" class="filters">
+  <div><label for="from">From</label><input id="from" type="date" name="from" value="<%= q.from || '' %>"></div>
+  <div><label for="to">To</label><input id="to" type="date" name="to" value="<%= q.to || '' %>"></div>
+  <div><label for="service">Service</label><select id="service" name="service"><option value="">All</option><% services.forEach(s => { %><option value="<%= s.id %>" <%= +q.service === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %></select></div>
+  <div><label for="status">Status</label><select id="status" name="status"><option value="">All</option><% ['waiting','serving','completed','skipped','cancelled'].forEach(s => { %><option <%= q.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+  <div><label for="qq">Search</label><input id="qq" name="q" value="<%= q.q || '' %>" placeholder="Ticket, ID or name"></div>
+  <button class="btn primary">Apply</button>
+  <% if (csv) { %><a class="btn" href="/admin/reports.csv?<%= qs %>"><span class="material-symbols-outlined">download</span>Export CSV</a><% } %>
+</form>

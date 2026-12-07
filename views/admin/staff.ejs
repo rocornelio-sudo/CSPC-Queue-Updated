@@ -1,0 +1,19 @@
+<%- include('../partials/head') %>
+<h1>Staff accounts</h1>
+<% users.concat([{ id: '', username: '', full_name: '', active: 1, sids: [] }]).forEach(u => { %>
+<div class="card">
+<form method="post" action="/admin/staff" class="rowform">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= u.id %>">
+  <h3><%= u.id ? u.full_name : 'Add a staff account' %></h3>
+  <div class="fields"><div><label>Full name</label><input name="full_name" value="<%= u.full_name %>" required></div>
+  <div><label>Username</label><input name="username" value="<%= u.username %>" required pattern="[a-zA-Z0-9._-]{3,30}"></div>
+  <% if (!u.id) { %><div><label>Password (8+ characters)</label><input name="password" type="password" minlength="8" required autocomplete="new-password"></div><% } %></div>
+  <fieldset><legend>Assigned services</legend><div class="checks"><% services.forEach(s => { %><label><input type="checkbox" name="services" value="<%= s.id %>" <%= u.sids.includes(s.id) ? 'checked' : '' %>> <%= s.name %></label><% }) %></div></fieldset>
+  <div class="checks"><label><input type="checkbox" name="active" <%= u.active ? 'checked' : '' %>> Active</label></div>
+  <button class="btn primary"><%= u.id ? 'Save changes' : 'Create account' %></button>
+</form>
+<% if (u.id) { %><form method="post" action="/admin/staff/<%= u.id %>/reset" class="inline-reset"><input type="hidden" name="_csrf" value="<%= csrf %>">
+  <label class="sr" for="pw<%= u.id %>">New password</label><input id="pw<%= u.id %>" name="password" type="password" minlength="8" placeholder="New password" required autocomplete="new-password"><button class="btn">Reset password</button></form><% } %>
+</div>
+<% }) %>
+<%- include('../partials/foot') %>

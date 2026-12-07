@@ -1,0 +1,22 @@
+<%- include('../partials/header') %>
+<div class="auth">
+  <aside class="auth__art">
+    <img src="<%= logoUrl %>" alt="CSPC logo" width="72" height="72">
+    <h2>Staff Portal</h2>
+    <p>Call, complete, and review student tickets for your service window.</p>
+  </aside>
+  <div class="auth__form">
+    <h1>Staff login</h1>
+    <p class="muted">Authorized CSPC personnel only.</p>
+    <% if (error) { %><div class="alert alert--error" role="alert"><%= error %></div><% } %>
+    <form method="post" action="/staff/login" class="form" autocomplete="on">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="username">Username</label>
+        <input type="text" id="username" name="username" required maxlength="32" autocomplete="username" autofocus value="<%= username %>"></div>
+      <div class="field"><label for="password">Password</label>
+        <input type="password" id="password" name="password" required maxlength="200" autocomplete="current-password"></div>
+      <button type="submit" class="btn btn--primary btn--block">Log in</button>
+    </form>
+  </div>
+</div>
+<%- include('../partials/footer') %>

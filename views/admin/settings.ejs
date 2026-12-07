@@ -1,0 +1,9 @@
+<%- include('../partials/head') %>
+<section class="card narrow"><h1>Operating hours</h1>
+<form method="post" action="/admin/settings"><input type="hidden" name="_csrf" value="<%= csrf %>">
+<label for="o">Opens (Philippine time)</label><input id="o" type="time" name="open_time" value="<%= s.open %>" required>
+<label for="c">Closes</label><input id="c" type="time" name="close_time" value="<%= s.close %>" required>
+<label class="check"><input type="checkbox" name="enforce" <%= s.enforce === '1' ? 'checked' : '' %>> Block new tickets outside these hours</label>
+<p class="muted">Ticket numbers restart at 001 each day at midnight, Asia/Manila. Past tickets are kept.</p>
+<button class="btn primary">Save settings</button></form></section>
+<%- include('../partials/foot') %>

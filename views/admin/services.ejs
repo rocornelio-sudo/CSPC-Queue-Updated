@@ -1,0 +1,17 @@
+<%- include('../partials/head') %>
+<h1>Services</h1>
+<% services.concat([{ id: '', name: '', prefix: '', description: '', requires_payment: 0, show_on_display: 1, active: 1, sort: services.length + 1 }]).forEach(s => { %>
+<form method="post" action="/admin/services" class="card rowform">
+  <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="id" value="<%= s.id %>">
+  <h3><%= s.id ? s.name : 'Add a service' %></h3>
+  <div class="fields"><div><label>Name</label><input name="name" value="<%= s.name %>" required maxlength="40"></div>
+  <div><label>Prefix</label><input name="prefix" value="<%= s.prefix %>" required pattern="[A-Za-z]{2,5}" maxlength="5"></div>
+  <div class="wide"><label>Description</label><input name="description" value="<%= s.description %>" maxlength="120"></div>
+  <div><label>Order</label><input name="sort" type="number" value="<%= s.sort %>"></div></div>
+  <div class="checks"><label><input type="checkbox" name="requires_payment" <%= s.requires_payment ? 'checked' : '' %>> Records official receipt and payment</label>
+  <label><input type="checkbox" name="show_on_display" <%= s.show_on_display ? 'checked' : '' %>> Show on live display</label>
+  <label><input type="checkbox" name="active" <%= s.active ? 'checked' : '' %>> Active</label></div>
+  <button class="btn primary"><%= s.id ? 'Save changes' : 'Add service' %></button>
+</form>
+<% }) %>
+<%- include('../partials/foot') %>

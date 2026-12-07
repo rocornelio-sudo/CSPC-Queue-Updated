@@ -1,0 +1,18 @@
+<%- include('partials/head') %>
+<section class="hero">
+  <h1>Get your queue number, then watch your turn come up</h1>
+  <p>Receiving, Cashier and Releasing are one line each. Take a ticket here, pay at the Cashier to get your official receipt, then claim your document at Releasing.</p>
+  <div class="actions"><a class="btn primary" href="/student/ticket"><span class="material-symbols-outlined">confirmation_number</span>Get a ticket</a>
+  <a class="btn" href="/queue"><span class="material-symbols-outlined">tv</span>Open live queue</a></div>
+</section>
+<h2>Services today</h2>
+<div class="grid">
+<% services.forEach(s => { %>
+  <article class="card"><h3><%= s.name %></h3><p class="muted"><%= s.description %></p>
+    <p class="big"><%= s.waiting %><small> waiting</small></p>
+    <% if (s.requires_payment) { %><p class="tag">Payment and official receipt</p><% } %>
+    <a class="btn" href="/student/ticket?service=<%= s.id %>">Get <%= s.name %> ticket</a></article>
+<% }) %>
+<% if (!services.length) { %><p class="empty">No services are open yet. Ask an administrator to add one.</p><% } %>
+</div>
+<%- include('partials/foot') %>

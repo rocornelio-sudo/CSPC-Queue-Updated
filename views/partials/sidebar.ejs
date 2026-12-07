@@ -1,0 +1,8 @@
+<% const L = user.role === 'admin' ? [
+ ['/admin/dashboard','dashboard','Overview'],['/staff/queue','groups','Queues'],['/admin/services','storefront','Services'],['/admin/staff','badge','Staff accounts'],
+ ['/admin/reports','assessment','Reports'],['/admin/logs','history','Activity log'],['/admin/settings','settings','Settings']
+] : [['/staff/dashboard','dashboard','Dashboard'],['/staff/queue','groups','My queue'],['/staff/history','history','History']]; %>
+<aside class="sidebar" aria-label="Section">
+  <p class="who"><span class="material-symbols-outlined">account_circle</span><%= user.name %><small><%= user.role === 'admin' ? 'Administrator' : 'Staff' %></small></p>
+  <% L.forEach(l => { %><a href="<%= l[0] %>" class="<%= path === l[0] || (l[0] === '/staff/queue' && path.startsWith('/staff/queue')) ? 'on' : '' %>"><span class="material-symbols-outlined"><%= l[1] %></span><%= l[2] %></a><% }) %>
+</aside>

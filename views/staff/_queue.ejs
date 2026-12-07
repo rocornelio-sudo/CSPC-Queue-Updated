@@ -1,0 +1,32 @@
+<% const F = (action, ticket, label, cls, icon) => `<form method="post" action="/staff/action" class="inline"><input type="hidden" name="_csrf" value="${csrf}"><input type="hidden" name="service" value="${sid}"><input type="hidden" name="action" value="${action}">${ticket ? `<input type="hidden" name="ticket" value="${ticket}">` : ''}<button class="btn ${cls}" type="submit"><span class="material-symbols-outlined">${icon}</span>${label}</button></form>`; %>
+<section class="card serving">
+<% if (serving) { %>
+  <p class="muted">Now serving</p><p class="number"><%= serving.number %></p>
+  <p><strong><%= serving.student_name %></strong> · <%= serving.student_id %> · called <%= fmtT(serving.called_at) %></p>
+  <form method="post" action="/staff/action" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="service" value="<%= sid %>">
+    <% if (svc.requires_payment) { %>
+    <div class="two"><div><label for="or_number">Official receipt no.</label><input id="or_number" name="or_number" maxlength="20" autocomplete="off"></div>
+    <div><label for="amount">Amount paid (₱)</label><input id="amount" name="amount" type="number" step="0.01" min="0.01"></div></div>
+    <% } %>
+    <label for="remarks">Remarks (optional)</label><input id="remarks" name="remarks" maxlength="200">
+    <div class="actions"><button class="btn primary" name="action" value="complete"><span class="material-symbols-outlined">check</span><%= svc.requires_payment ? 'Record payment and complete' : 'Complete' %></button>
+    <button class="btn" name="action" value="recall" formnovalidate><span class="material-symbols-outlined">campaign</span>Recall</button>
+    <button class="btn danger" name="action" value="skip" formnovalidate><span class="material-symbols-outlined">skip_next</span>Skip</button></div>
+  </form>
+<% } else { %><p class="muted">Nobody is being served.</p>
+  <%- F('next', 0, 'Call next (' + waiting.length + ' waiting)', 'primary', 'notifications_active') %><% } %>
+</section>
+<div class="split">
+<section class="card"><h2>Waiting (<%= waiting.length %>)</h2>
+<% if (!waiting.length) { %><p class="empty">No students are waiting.</p><% } else { %>
+<div class="scroll"><table><thead><tr><th>Ticket</th><th>Student</th><th>Time</th><th></th></tr></thead><tbody>
+<% waiting.forEach(t => { %><tr><td><strong><%= t.number %></strong></td><td><%= t.student_name %><small><%= t.student_id %></small></td><td><%= fmtT(t.created_at) %></td>
+<td><%- serving ? '' : F('call', t.id, 'Call', '', 'call') %></td></tr><% }) %></tbody></table></div><% } %></section>
+<section class="card"><h2>Skipped (<%= skipped.length %>)</h2>
+<% if (!skipped.length) { %><p class="empty">No skipped tickets.</p><% } else { %>
+<table><tbody><% skipped.forEach(t => { %><tr><td><strong><%= t.number %></strong></td><td><%= t.student_name %></td><td><%- F('return', t.id, 'Return', '', 'undo') %></td></tr><% }) %></tbody></table><% } %>
+<h2>Recently completed</h2>
+<% if (!done.length) { %><p class="empty">Nothing completed yet today.</p><% } %>
+<% done.forEach(t => { %><p class="row"><strong><%= t.number %></strong><span><%= t.student_name %></span><span><%= t.or_number ? 'OR ' + t.or_number : fmtT(t.completed_at) %></span></p><% }) %></section>
+</div>

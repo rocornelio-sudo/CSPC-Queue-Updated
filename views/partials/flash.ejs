@@ -1,0 +1,2 @@
+<% if (flash) { %><div class="note <%= flash.type %>" role="status"><span class="material-symbols-outlined"><%= flash.type === 'error' ? 'error' : 'check_circle' %></span><%= flash.msg %></div><% } %>
+<% if (typeof error !== 'undefined' && error) { %><div class="note error" role="alert"><span class="material-symbols-outlined">error</span><%= error %></div><% } %>

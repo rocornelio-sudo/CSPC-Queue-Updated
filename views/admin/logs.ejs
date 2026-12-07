@@ -1,0 +1,6 @@
+<%- include('../partials/head') %>
+<h1>Activity log</h1>
+<% if (!rows.length) { %><p class="empty">No activity yet.</p><% } else { %>
+<div class="scroll card"><table><thead><tr><th>When</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= fmtDT(r.at) %></td><td><%= r.username || '—' %></td><td><%= r.action %></td><td><%= r.details %></td></tr><% }) %></tbody></table></div><% } %>
+<%- include('../partials/foot') %>

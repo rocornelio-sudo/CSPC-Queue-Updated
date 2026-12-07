@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<h1 class="page-title">Settings</h1>
+<div class="two-col two-col--top">
+  <section class="panel">
+    <h2>My counter</h2>
+    <p class="muted">Signed in as <strong><%= staff.full_name %></strong> (<%= staff.username %>). Call Next serves the department you choose here.</p>
+    <form method="post" action="/staff/settings/department" class="form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="s-dept">Assigned department</label>
+        <select id="s-dept" name="service_id">
+          <option value="">Any department (choose on the dashboard)</option>
+          <% services.forEach(function (s) { %><option value="<%= s.id %>" <%= staff.service_id === s.id ? 'selected' : '' %>><%= s.name %></option><% }) %>
+        </select></div>
+      <button class="btn btn--primary" type="submit">Save counter</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Change password</h2>
+    <form method="post" action="/staff/settings/password" class="form" autocomplete="off">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="p-cur">Current password</label><input type="password" id="p-cur" name="current_password" required maxlength="200" autocomplete="current-password"></div>
+      <div class="field"><label for="p-new">New password</label><input type="password" id="p-new" name="new_password" required maxlength="200" minlength="10" autocomplete="new-password"></div>
+      <div class="field"><label for="p-con">Confirm new password</label><input type="password" id="p-con" name="confirm_password" required maxlength="200" minlength="10" autocomplete="new-password"></div>
+      <p class="muted small">At least 10 characters with letters and numbers.</p>
+      <button class="btn btn--primary" type="submit">Update password</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Announcements</h2>
+  <p class="muted">Posted announcements appear on the Home page for students.</p>
+  <form method="post" action="/staff/settings/announcements" class="form announce-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field"><label for="a-title">Title</label><input type="text" id="a-title" name="title" required minlength="3" maxlength="120"></div>
+    <div class="field"><label for="a-body">Message</label><input type="text" id="a-body" name="body" required minlength="3" maxlength="1000"></div>
+    <button class="btn btn--primary" type="submit">Post announcement</button>
+  </form>
+  <% if (!announcements.length) { %>
+    <div class="empty">No announcements posted.</div>
+  <% } else { %>
+    <ul class="announce announce--manage">
+      <% announcements.forEach(function (a) { %>
+        <li>
+          <div><strong><%= a.title %></strong><span><%= a.body %></span><small><%= fmt.fmtDateTime(a.created_at) %></small></div>
+          <form method="post" action="/staff/settings/announcements/<%= a.id %>/delete" class="inline-form" data-confirm="Remove this announcement?">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn--outline btn--sm" type="submit">Remove</button>
+          </form>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</section>
+<%- include('../partials/footer') %>

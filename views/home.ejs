@@ -1,0 +1,191 @@
+
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="hero__text">
+    <h1 class="caps">Streamlined Student Queueing System</h1>
+
+    <p class="hero__description">
+      Get your queue number <strong>online</strong>, then watch
+      the line <strong>live</strong>. No need to stand and wait.
+    </p>
+
+    <div class="actions">
+      <a class="btn btn--primary" href="/ticket/new">
+        <%- icon('ticket', 22) %>
+        Get a Ticket
+      </a>
+
+      <a class="btn btn--soft" href="/queue">
+        <%- icon('live', 22) %>
+        Live Queue
+      </a>
+
+      <a class="btn btn--soft" href="/status">
+        <%- icon('search', 22) %>
+        My Status
+      </a>
+    </div>
+  </div>
+
+  <div
+    class="floaters"
+    id="floaters"
+    aria-label="Current estimated waiting times"
+  >
+    <svg
+      class="floaters__path"
+      viewBox="0 0 460 360"
+      fill="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <filter
+          id="glow"
+          x="-20%"
+          y="-20%"
+          width="140%"
+          height="140%"
+        >
+          <feGaussianBlur stdDeviation="4" result="b"/>
+          <feMerge>
+            <feMergeNode in="b"/>
+            <feMergeNode in="SourceGraphic"/>
+          </feMerge>
+        </filter>
+      </defs>
+
+      <polygon
+        points="330,10 400,10 435,70 400,130 330,130 295,70"
+        stroke="currentColor"
+        stroke-opacity=".35"
+      />
+
+      <polygon
+        points="20,150 70,150 95,195 70,240 20,240 -5,195"
+        stroke="currentColor"
+        stroke-opacity=".25"
+      />
+
+      <polyline
+        points="30,200 250,120 90,150 330,200 150,255 400,70"
+        stroke="#63b3ff"
+        stroke-width="3"
+        filter="url(#glow)"
+      />
+    </svg>
+
+    <% snapshot.services.slice(0, 3).forEach(function (s, i) { %>
+      <a
+        class="pill-wait p<%= i + 1 %>"
+        href="/queue"
+        data-svc="<%= s.id %>"
+      >
+        <span class="av av--<%= i + 1 %>">
+          <%= s.code %>
+        </span>
+
+        <span class="pill-wait__text">
+          <%= s.name %>:
+          <b><%= s.estWait === 0 ? 'No wait' : s.estWait + ' mins' %></b>
+        </span>
+      </a>
+    <% }) %>
+
+    <a class="serving-pill" href="/queue">
+      <i class="dot" aria-hidden="true"></i>
+
+      <span>
+        Currently Serving
+        <b id="home-serving"><%
+          var nowList = [];
+
+          snapshot.services.forEach(function (s) {
+            s.serving.forEach(function (n) {
+              nowList.push(n);
+            });
+          });
+        %><%= nowList.length ? nowList.join(', ') : 'none yet' %></b>
+      </span>
+    </a>
+  </div>
+</section>
+
+<section class="steps" aria-labelledby="how-title">
+  <h2 id="how-title" class="caps center">How It Works</h2>
+
+  <ol class="steps__list">
+    <li>
+      <span class="steps__num">1</span>
+      <strong>Choose an office</strong>
+      <span>Pick the department and the service you need.</span>
+    </li>
+
+    <li>
+      <span class="steps__num">2</span>
+      <strong>Enter your details</strong>
+      <span>Type your name and student ID.</span>
+    </li>
+
+    <li>
+      <span class="steps__num">3</span>
+      <strong>Get your ticket</strong>
+      <span>You receive a ticket code like A-07 and a QR code.</span>
+    </li>
+
+    <li>
+      <span class="steps__num">4</span>
+      <strong>Watch &amp; go</strong>
+      <span>
+        Follow the Live Queue and go to the counter when your
+        number is called.
+      </span>
+    </li>
+  </ol>
+</section>
+
+<section class="info-cards info-cards--two">
+  <article class="info-card">
+    <header>
+      <h2 class="caps">Our Services</h2>
+    </header>
+
+    <p>
+      Choose the office you need, then the specific service.
+      Estimated waiting time is shown before you queue.
+    </p>
+
+    <p class="link-chips">
+      <% services.forEach(function (s) { %>
+        <a href="/ticket/new?service=<%= s.id %>">
+          <%= s.name %>
+        </a>
+      <% }) %>
+    </p>
+  </article>
+
+  <article class="info-card">
+    <header>
+      <h2 class="caps">Announcements</h2>
+    </header>
+
+    <% if (!announcements.length) { %>
+      <p class="muted">No announcements right now.</p>
+    <% } else { %>
+      <ul class="announce">
+        <% announcements.forEach(function (a) { %>
+          <li>
+            <strong><%= a.title %></strong>
+            <span><%= a.body %></span>
+            <small><%= fmt.fmtDateTime(a.created_at) %></small>
+          </li>
+        <% }) %>
+      </ul>
+    <% } %>
+  </article>
+</section>
+
+<%- include('partials/footer', {
+  pageScript: 'home.js',
+  useBoard: false
+}) %>

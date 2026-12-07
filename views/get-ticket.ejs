@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+<section class="gen-card" id="gen-root">
+  <h1 class="caps center">Get Your Ticket</h1>
+  <p class="lead center">Three quick steps. You get your queue number right away.</p>
+  <% if (formError) { %><div class="alert alert--error" role="alert"><%= formError %></div><% } %>
+
+  <form method="post" action="/ticket" id="ticket-form" novalidate>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <h2 class="step-title"><span class="step-num">1</span> Choose a department</h2>
+    <div class="dept-pills" role="radiogroup" aria-label="Department">
+      <% services.forEach(function (s, i) { %>
+        <label class="dept-pill">
+          <input type="radio" name="service_id" value="<%= s.id %>" <%= Number(values.service_id) === s.id ? 'checked' : '' %>>
+          <span><span class="dept-pill__icon"><%- icon(i % 2 ? 'user' : 'ticket', 18) %></span><%= s.name %> Services</span>
+        </label>
+      <% }) %>
+    </div>
+    <span class="field__error center" id="service_id-err"><%= errors.service_id || '' %></span>
+
+    <h2 class="step-title"><span class="step-num">2</span> Choose your service</h2>
+    <div class="dept-rows">
+      <% services.forEach(function (s) { var open = Number(values.service_id) === s.id; %>
+        <div class="dept-row <%= open ? 'is-open' : '' %>" data-dept="<%= s.id %>">
+          <button type="button" class="dept-row__head" aria-expanded="<%= open %>">
+            <span><strong class="caps"><%= s.name %>:</strong> <span class="dept-row__list"><%= s.types.map(function (t) { return t.name; }).join(', ') %></span></span>
+            <%- icon('chevron', 20) %>
+          </button>
+          <div class="type-list">
+            <% s.types.forEach(function (t) { %>
+              <label class="chip-radio"><input type="radio" name="type_id" value="<%= t.id %>" <%= Number(values.type_id) === t.id && open ? 'checked' : '' %>><span><%= t.name %></span></label>
+            <% }) %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+    <span class="field__error center" id="type_id-err"><%= errors.type_id || '' %></span>
+
+    <h2 class="step-title"><span class="step-num">3</span> Enter your details</h2>
+    <div class="two-col">
+      <div class="field <%= errors.student_name ? 'has-error' : '' %>">
+        <label for="student_name">Full name</label>
+        <input type="text" id="student_name" name="student_name" maxlength="80" autocomplete="name" required value="<%= values.student_name %>">
+        <span class="field__error" id="student_name-err"><%= errors.student_name || '' %></span>
+      </div>
+      <div class="field <%= errors.student_id ? 'has-error' : '' %>">
+        <label for="student_id">Student ID</label>
+        <input type="text" id="student_id" name="student_id" maxlength="20" autocomplete="off" required value="<%= values.student_id %>">
+        <span class="field__error" id="student_id-err"><%= errors.student_id || '' %></span>
+      </div>
+    </div>
+
+    <div class="ticket-preview" aria-live="polite">
+      <div>NEXT TICKET CODE: <b id="pv-code">—</b></div>
+      <div>ESTIMATED WAIT TIME: <b id="pv-wait">—</b></div>
+    </div>
+    <button type="submit" class="btn btn--primary btn--block"><%- icon('ticket', 22) %> Get My Ticket</button>
+    <p class="muted small center">Your name and ID are visible only to CSPC staff. One active ticket per department per day.</p>
+  </form>
+</section>
+<%- include('partials/footer', { pageScript: 'ticket-form.js' }) %>

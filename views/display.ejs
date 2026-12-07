@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> | CSPC Queue</title>
+  <link rel="icon" href="<%= logoUrl %>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="tv">
+<header class="tv__bar">
+  <div class="tv__brand">
+    <img src="<%= logoUrl %>" alt="" width="64" height="64">
+    <div>
+      <strong>Camarines Sur Polytechnic Colleges</strong>
+      <span>Student Queueing System</span>
+    </div>
+  </div>
+  <div class="tv__right">
+    <span class="live-badge"><i class="live-dot" aria-hidden="true"></i> LIVE</span>
+    <div class="tv__clock" id="tv-clock" aria-label="Current time">--:--</div>
+    <button type="button" class="btn btn--soft btn--sm" id="tv-full"><%- icon('expand', 18) %> Full screen</button>
+  </div>
+</header>
+
+<% if (announcements.length) { %>
+  <div class="tv__announce"><%- icon('bell', 22) %> <strong><%= announcements[0].title %>:</strong> <span><%= announcements[0].body %></span></div>
+<% } %>
+
+<main class="tv__main" id="main">
+  <div class="qboard qboard--tv" id="tv-board" data-initial="<%= JSON.stringify(snapshot) %>"></div>
+</main>
+
+<footer class="tv__foot">
+  <div class="tv__how">
+    <strong>Need a ticket?</strong>
+    <span>Scan the QR code or open <b><%= ticketUrl.replace(/^https?:\/\//, '') %></b> on your phone.</span>
+    <span class="muted" id="tv-updated"></span>
+  </div>
+  <% if (qr) { %><div class="tv__qr"><%- qr %></div><% } %>
+</footer>
+
+<script src="/vendor/jquery/jquery.min.js"></script>
+<script src="/js/queue-board.js"></script>
+<script src="/js/display.js"></script>
+</body>
+</html>

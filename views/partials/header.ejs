@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+
+  <meta
+    name="theme-color"
+    content="#eaf3fb"
+    media="(prefers-color-scheme: light)"
+  >
+  <meta
+    name="theme-color"
+    content="#0a1a3a"
+    media="(prefers-color-scheme: dark)"
+  >
+
+  <title><%= title %> | CSPC Queue</title>
+
+  <link rel="icon" href="<%= logoUrl %>">
+  <script src="/js/theme.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<%
+  var inStaff = !!staff && currentPath.indexOf('/staff') === 0;
+%>
+
+<body class="<%= currentPath.indexOf('/staff') === 0 ? 'is-staff' : 'is-public' %>">
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <div class="site-header__bar">
+
+    <!-- CSPC BRAND -->
+    <a class="brand" href="<%= inStaff ? '/staff/dashboard' : '/' %>">
+      <img
+        src="<%= logoUrl %>"
+        alt="CSPC logo"
+        width="56"
+        height="56"
+      >
+
+      <span class="brand__text">
+        <strong>Camarines Sur Polytechnic Colleges</strong>
+        <span>Student Queueing System</span>
+
+        <small class="brand__location">
+          <svg
+            viewBox="0 0 24 24"
+            width="13"
+            height="13"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="2.5"></circle>
+          </svg>
+          <span>Nabua, Camarines Sur</span>
+        </small>
+      </span>
+    </a>
+
+    <!-- MOBILE NAVIGATION BUTTON -->
+    <button
+      class="nav-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      aria-label="Toggle navigation"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- NAVIGATION -->
+    <nav id="site-nav" class="nav" aria-label="Main">
+
+      <% if (inStaff) { %>
+
+        <a
+          href="/staff/dashboard"
+          class="<%= currentPath === '/staff/dashboard' ? 'is-active' : '' %>"
+        >Dashboard</a>
+
+        <a
+          href="/staff/queue"
+          class="<%= currentPath === '/staff/queue' ? 'is-active' : '' %>"
+        >Queue Management</a>
+
+        <a
+          href="/staff/history"
+          class="<%= currentPath === '/staff/history' ? 'is-active' : '' %>"
+        >Reports</a>
+
+        <a
+          href="/staff/settings"
+          class="<%= currentPath === '/staff/settings' ? 'is-active' : '' %>"
+        >Settings</a>
+
+        <a
+          href="/display"
+          target="_blank"
+          rel="noopener"
+          title="Opens the queue display in a new tab"
+        >Live Display</a>
+
+        <form method="post" action="/staff/logout" class="nav__form">
+          <input
+            type="hidden"
+            name="_csrf"
+            value="<%= csrfToken %>"
+          >
+
+          <button type="submit" class="nav__link-btn">
+            Logout
+          </button>
+        </form>
+
+        <span class="user-chip">
+          <span class="avatar" aria-hidden="true"><%=
+            staff.full_name
+              .split(/\s+/)
+              .map(function (w) {
+                return w.charAt(0);
+              })
+              .slice(0, 2)
+              .join('')
+              .toUpperCase()
+          %></span>
+
+          <span class="user-chip__text">
+            <strong><%= staff.full_name %></strong>
+            <small><%= staff.service_name || 'All departments' %></small>
+          </span>
+        </span>
+
+      <% } else { %>
+
+        <a
+          href="/"
+          class="<%= currentPath === '/' ? 'is-active' : '' %>"
+        >Home</a>
+
+        <a
+          href="/queue"
+          class="<%= currentPath === '/queue' ? 'is-active' : '' %>"
+        >
+          <i class="live-dot" aria-hidden="true"></i>
+          Live Queue
+        </a>
+
+        <a
+          href="/services"
+          class="<%= currentPath === '/services' ? 'is-active' : '' %>"
+        >Services</a>
+
+        <a
+          href="/status"
+          class="<%= currentPath === '/status' ? 'is-active' : '' %>"
+        >My Status</a>
+
+        <a
+          href="/faq"
+          class="<%= currentPath === '/faq' ? 'is-active' : '' %>"
+        >Help</a>
+
+        <a
+          href="/contact"
+          class="<%= currentPath === '/contact' ? 'is-active' : '' %>"
+        >Contact</a>
+
+        <a
+          href="/staff/login"
+          class="nav__staff <%= currentPath.indexOf('/staff') === 0 ? 'is-active' : '' %>"
+        >Staff</a>
+
+      <% } %>
+
+      <!-- LIGHT / DARK THEME ICON -->
+      <button
+        type="button"
+        class="theme-toggle"
+        aria-label="Change color theme"
+        title="Toggle light/dark theme"
+      >
+        <svg
+          class="theme-toggle__icon"
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2"></path>
+          <path d="M12 20v2"></path>
+          <path d="m4.93 4.93 1.42 1.42"></path>
+          <path d="m17.65 17.65 1.42 1.42"></path>
+          <path d="M2 12h2"></path>
+          <path d="M20 12h2"></path>
+          <path d="m4.93 19.07 1.42-1.42"></path>
+          <path d="m17.65 6.35 1.42-1.42"></path>
+        </svg>
+      </button>
+
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+<% if (flash) { %>
+  <div
+    class="alert alert--<%= flash.type %>"
+    role="<%= flash.type === 'error' ? 'alert' : 'status' %>"
+  >
+    <%= flash.message %>
+  </div>
+<% } %>

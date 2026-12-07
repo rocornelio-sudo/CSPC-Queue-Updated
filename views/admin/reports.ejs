@@ -1,0 +1,6 @@
+<%- include('../partials/head') %>
+<h1>Reports</h1>
+<%- include('../partials/filters', { action: '/admin/reports', csv: true }) %>
+<dl class="counts wide card"><div><dt>Tickets</dt><dd><%= rows.length %></dd></div><div><dt>Completed</dt><dd><%= sum.completed %></dd></div><div><dt>Skipped</dt><dd><%= sum.skipped %></dd></div><div><dt>Cancelled</dt><dd><%= sum.cancelled %></dd></div><div><dt>Collected</dt><dd><%= peso(sum.money) %></dd></div></dl>
+<%- include('../partials/table', { rows: rows }) %>
+<%- include('../partials/foot') %>

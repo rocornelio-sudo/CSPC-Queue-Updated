@@ -1,0 +1,8 @@
+<%- include('partials/head', { bodyClass: 'display' }) %>
+<div class="dhead"><div><h1>Camarines Sur Polytechnic Colleges</h1><p>Student Queue</p></div>
+  <div class="clock"><span id="clock-time">--:--</span><small id="clock-date"></small></div>
+  <div class="dtools noprint"><button class="btn" id="mute" aria-pressed="false"><span class="material-symbols-outlined">volume_up</span><span>Voice on</span></button>
+  <button class="btn" id="full"><span class="material-symbols-outlined">fullscreen</span>Full screen</button></div></div>
+<div id="board" class="board" data-service="<%= serviceId %>" aria-live="polite"><p class="empty">Loading queue…</p></div>
+<script>window.QUEUE_BOARD = true;</script>
+<%- include('partials/foot') %>

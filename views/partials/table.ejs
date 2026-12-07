@@ -1,0 +1,5 @@
+<% if (!rows.length) { %><p class="empty">No tickets match these filters. Today's date is used when no dates are set.</p><% } else { %>
+<div class="scroll card"><table><thead><tr><th>Date</th><th>Ticket</th><th>Service</th><th>Student</th><th>Status</th><th>Created</th><th>Called</th><th>Done</th><th>OR no.</th><th>Amount</th><th>Staff</th></tr></thead><tbody>
+<% rows.forEach(r => { %><tr><td><%= r.queue_date %></td><td><strong><%= r.number %></strong></td><td><%= r.service %></td><td><%= r.student_name %><small><%= r.student_id %></small></td>
+<td><span class="badge <%= r.status %>"><%= r.status %></span></td><td><%= fmtT(r.created_at) %></td><td><%= fmtT(r.called_at) %></td><td><%= fmtT(r.completed_at) %></td>
+<td><%= r.or_number || '—' %></td><td><%= peso(r.amount) %></td><td><%= r.staff || '—' %></td></tr><% }) %></tbody></table></div><% } %>

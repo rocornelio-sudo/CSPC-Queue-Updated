@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<h1 class="page-title">Our Services</h1>
+<p class="lead">Pick the office you need. Waiting times are estimates based on the people ahead and how fast each office has been serving.</p>
+<div class="svc-grid">
+  <% services.forEach(function (s) {
+       var live = snapshot.services.filter(function (x) { return x.id === s.id; })[0]; %>
+    <article class="panel svc-card">
+      <header>
+        <span class="letter-tile"><%= s.code %></span>
+        <div><h2><%= s.name %></h2><p class="muted"><%= s.description %></p></div>
+      </header>
+      <ul class="tag-list">
+        <% s.types.forEach(function (t) { %><li><a href="/ticket/new?service=<%= s.id %>&type=<%= t.id %>"><%= t.name %></a></li><% }) %>
+      </ul>
+      <footer>
+        <span class="muted small"><%= live.waiting.length %> waiting &middot; est. <%= fmt.fmtWait(live.estWait) %></span>
+        <span class="status-pill status-pill--<%= live.level %>"><%= live.levelText %></span>
+        <a class="btn btn--primary btn--sm" href="/ticket/new?service=<%= s.id %>">Get a Ticket</a>
+      </footer>
+    </article>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>

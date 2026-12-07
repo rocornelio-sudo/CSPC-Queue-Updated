@@ -1,0 +1,8 @@
+<%- include('../partials/head') %>
+<h1>Today's overview</h1>
+<dl class="counts wide card"><div><dt>Waiting</dt><dd><%= tot.waiting %></dd></div><div><dt>Serving</dt><dd><%= tot.serving %></dd></div><div><dt>Completed</dt><dd><%= tot.completed %></dd></div>
+<div><dt>Skipped</dt><dd><%= tot.skipped %></dd></div><div><dt>Cancelled</dt><dd><%= tot.cancelled %></dd></div><div><dt>Collected</dt><dd><%= peso(money) %></dd></div></dl>
+<div class="scroll card"><table><thead><tr><th>Service</th><th>Waiting</th><th>Serving</th><th>Completed</th><th>Skipped</th><th>Cancelled</th><th></th></tr></thead><tbody>
+<% stats.forEach(s => { %><tr><td><strong><%= s.name %></strong></td><td><%= s.c.waiting %></td><td><%= s.c.serving %></td><td><%= s.c.completed %></td><td><%= s.c.skipped %></td><td><%= s.c.cancelled %></td><td><a class="btn" href="/staff/queue?service=<%= s.id %>">Open</a></td></tr><% }) %></tbody></table></div>
+<p class="muted">Skipped and cancelled tickets are counted separately and are not included in Completed or in waiting-time estimates. Unfinished tickets are marked skipped when the Manila day ends.</p>
+<%- include('../partials/foot') %>
