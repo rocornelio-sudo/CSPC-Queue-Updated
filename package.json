@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "echo build",
-    "start": "node server.js",
+    "start": "node scripts/create-admin-godaddy.js && node server.js",
     "setup": "node scripts/create-admin.js",
     "create-admin": "node scripts/create-admin.js"
   },
