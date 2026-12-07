@@ -1,11 +1,15 @@
+
 {
   "name": "cspc-queue",
   "version": "1.0.0",
   "description": "Student Queueing System for Camarines Sur Polytechnic Colleges (CSPC)",
   "main": "server.js",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
+    "build": "echo build",
     "start": "node server.js",
     "setup": "node scripts/create-admin.js",
     "create-admin": "node scripts/create-admin.js"
