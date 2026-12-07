@@ -6,7 +6,7 @@ const db = require('../db/database');
 
 const username = process.env.ADMIN_USERNAME;
 const fullName = process.env.ADMIN_FULLNAME || 'Queue Administrator';
-const password = process.env.ADMIN_PASSWORD;
+const password = process.env.ADMIN_INITIAL_PASSWORD;
 const deptCode = (process.env.ADMIN_DEPARTMENT || '').toUpperCase();
 
 if (!username || !password) {
