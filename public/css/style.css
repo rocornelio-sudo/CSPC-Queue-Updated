@@ -745,3 +745,57 @@ body.tv::before { display: none; }
     line-height: 1.65;
   }
 }
+
+
+/* CSPC ticket print layout: only the ticket itself is printed. */
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body {
+    display: block !important;
+    min-height: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body::before { display: none !important; }
+  body * { visibility: hidden !important; }
+  #ticket-root, #ticket-root * { visibility: visible !important; }
+  #ticket-root {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 18px !important;
+    border: 1px solid #777 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+    backdrop-filter: none !important;
+  }
+  #ticket-root h1, #ticket-root b, #ticket-root strong,
+  #ticket-root dt, #ticket-root dd, #ticket-root p,
+  #ticket-root span, #ticket-root small {
+    color: #111 !important;
+  }
+  #ticket-root .ticket-box {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 16px !important;
+    background: #fff !important;
+    border: 1px solid #999 !important;
+    border-radius: 0 !important;
+    break-inside: avoid;
+  }
+  #ticket-root .ticket-box__qr { display: block !important; }
+  #ticket-root .tk-actions, #ticket-root .bubble,
+  #ticket-root #t-updated { display: none !important; }
+  #ticket-root .tk-message {
+    background: #fff !important;
+    color: #111 !important;
+    border: 1px solid #aaa !important;
+  }
+  .site-header, .site-footer, .tabbar, .skip-link { display: none !important; }
+}

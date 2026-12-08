@@ -58,6 +58,75 @@ router.get('/ticket/:token', (req, res, next) => {
   });
 });
 
+
+// Download a lightweight, self-contained PDF ticket (no external PDF package required).
+router.get('/ticket/:token/download.pdf', (req, res, next) => {
+  if (!TOKEN.test(req.params.token)) return next();
+  const ticket = queue.ticketView(req.params.token);
+  if (!ticket) return next();
+
+  const cleanText = (value) => String(value == null ? '' : value)
+    .normalize('NFKD').replace(/[^\x20-\x7E]/g, '')
+    .replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+  const rows = [
+    ['CSPC STUDENT QUEUEING SYSTEM', 18, true],
+    ['YOUR QUEUE TICKET', 12, true],
+    ['Ticket Code: ' + ticket.ticketNumber, 16, true],
+    ['Status: ' + ticket.statusLabel, 11, false],
+    ['Service: ' + ticket.serviceName + (ticket.typeName ? ' - ' + ticket.typeName : ''), 11, false],
+    ['Date: ' + ticket.queueDate, 11, false],
+    ['Student: ' + ticket.studentName, 11, false],
+    ['Student ID: ' + maskId(ticket.studentId), 11, false],
+    ['Estimated Wait: ' + (ticket.status === 'waiting' ? ticket.estLabel : 'Not applicable'), 11, false],
+    ['People Ahead: ' + (ticket.ahead == null ? '-' : ticket.ahead), 11, false],
+    ['Now Serving: ' + (ticket.nowServing.length ? ticket.nowServing.join(', ') : 'None yet'), 11, false],
+    ['', 10, false],
+    [ticket.message, 10, false],
+    ['Keep this ticket and present it when your number is called.', 9, false],
+    ['Ticket page: ' + baseUrl(req) + '/ticket/' + ticket.token, 8, false]
+  ];
+
+  let y = 750;
+  const commands = ['0.08 0.18 0.34 rg 40 790 515 3 re f', '0 0 0 rg'];
+  rows.forEach(([value, size, bold], index) => {
+    if (index === 2) {
+      commands.push('0.92 0.96 1 rg 40 630 515 70 re f', '0 0 0 rg');
+      y = 675;
+    }
+    const font = bold ? 'F2' : 'F1';
+    commands.push('BT /' + font + ' ' + size + ' Tf 50 ' + y + ' Td (' + cleanText(value) + ') Tj ET');
+    y -= index === 2 ? 30 : (index === 0 ? 34 : 27);
+  });
+  commands.push('0.08 0.18 0.34 RG 40 40 515 2 re S');
+  const stream = commands.join('\n');
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
+    '<< /Length ' + Buffer.byteLength(stream, 'latin1') + ' >>\nstream\n' + stream + '\nendstream'
+  ];
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((obj, i) => {
+    offsets.push(Buffer.byteLength(pdf, 'latin1'));
+    pdf += (i + 1) + ' 0 obj\n' + obj + '\nendobj\n';
+  });
+  const xref = Buffer.byteLength(pdf, 'latin1');
+  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
+  for (let i = 1; i < offsets.length; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  const filename = 'CSPC-' + ticket.ticketNumber.replace(/[^A-Za-z0-9_-]/g, '') + '-Ticket.pdf';
+  res.set({
+    'Content-Type': 'application/pdf',
+    'Content-Disposition': 'attachment; filename="' + filename + '"',
+    'Content-Length': Buffer.byteLength(pdf, 'latin1'),
+    'Cache-Control': 'no-store'
+  });
+  res.send(Buffer.from(pdf, 'latin1'));
+});
+
 router.get('/ticket/:token/qr.svg', (req, res, next) => {
   if (!TOKEN.test(req.params.token)) return next();
   const ticket = queue.ticketView(req.params.token);

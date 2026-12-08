@@ -19,6 +19,7 @@
   </div>
   <div class="tk-actions">
     <button type="button" class="btn btn--soft" id="print-btn"><%- icon('print', 20) %> Print Ticket</button>
+    <a class="btn btn--soft" id="pdf-download" href="/ticket/<%= ticket.token %>/download.pdf" download><%- icon('download', 20) %> Download PDF</a>
     <% if (qr) { %><button type="button" class="btn btn--soft" id="qr-download" data-src="/ticket/<%= ticket.token %>/qr.svg" data-name="CSPC-<%= ticket.ticketNumber %>"><%- icon('download', 20) %> Download QR Ticket</button><% } %>
     <a class="btn btn--outline" href="/queue">Open Live Queue</a>
   </div>
