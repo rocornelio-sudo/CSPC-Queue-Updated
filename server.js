@@ -18,6 +18,9 @@ setInterval(() => {
   try { queue.closeStaleTickets(); } catch (e) { console.error('Cleanup failed:', e.message); }
 }, 60 * 1000).unref();
 
-app.listen(port, host, () => {
-  console.log(`CSPC Queue System running at http://${host === '0.0.0.0' ? 'localhost' : host}:${port}`);
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = "0.0.0.0";
+
+app.listen(PORT, HOST, () => {
+  console.log(`CSPC Queue System running at http://${HOST}:${PORT}`);
 });
