@@ -2,6 +2,7 @@
 const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 
 const dbPath = process.env.DB_PATH
   ? path.resolve(process.env.DB_PATH)
@@ -136,5 +137,13 @@ db.transaction(() => {
     for (const t of types) insType.run(t, code);
   }
 })();
+
+const adminSeed = process.env.ADMIN_PASSWORD || 'ADMINMOKO#123';
+const hasAdmin = db.prepare('SELECT id FROM staff WHERE username = ?').get('admin');
+if (!hasAdmin) {
+  db.prepare(
+    'INSERT INTO staff (username, full_name, password_hash, is_active) VALUES (?, ?, ?, 1)'
+  ).run('admin', 'System Administrator', bcrypt.hashSync(adminSeed, 12));
+}
 
 module.exports = db;
